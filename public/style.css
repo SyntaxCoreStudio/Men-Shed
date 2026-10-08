@@ -315,6 +315,43 @@ a:hover {
   border-bottom: none; /* no line under the last one */
 }
 
+/* Position the parent list item relatively so the dropdown aligns underneath it */
+.nav .dropdown {
+  position: relative;
+}
+
+/* Hide the dropdown menu by default */
+.nav .dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background-color: #ffffff; /* Adjust to match your theme */
+  box-shadow: 0px 8px 16px rgba(0,0,0,0.1);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  min-width: 160px;
+  z-index: 1000;
+}
+
+/* Style the dropdown links */
+.nav .dropdown-menu li a {
+  color: var(--brand); /* Adjust to match your theme */
+  padding: 10px 15px;
+  display: block;
+  white-space: nowrap;
+}
+
+.nav .dropdown-menu li a:hover {
+  background-color: #f1f1f1;
+}
+
+/* Show the dropdown on hover (Desktop) */
+.nav .dropdown:hover .dropdown-menu {
+  display: block;
+}
+
 .activity-card {
   display: flex;
   flex-direction: column;
@@ -698,6 +735,25 @@ a:hover {
   font-size: 1.3rem;
   line-height: 1.7;
   padding: clamp(20px, 3vw, 36px);
+}
+
+.donations-content {
+    background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.98),
+    rgba(255, 255, 255, 0.94)
+  );
+  border: 3px solid var(--wood-1);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: clamp(16px, 2vw, 28px);
+  width: 100%;
+  max-width: auto;
+  margin: 18px auto;
+  box-sizing: border-box;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: fadeIn 0.6s forwards;
 }
 
 /* Two-column section that collapses on mobile */

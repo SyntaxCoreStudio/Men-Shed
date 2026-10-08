@@ -1,5 +1,4 @@
 // index.js
-
 const { onRequest } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { defineSecret } = require("firebase-functions/params");
@@ -10,13 +9,17 @@ const path = require("path");
 const crypto = require("crypto");
 const nodemailer = require("nodemailer");
 const Client = require("ssh2-sftp-client");
-const cors = require("cors")({ origin: true });
 
+// Safely initialize Firebase (won't crash if serviceAccountKey.json is missing in production)
 if (!admin.apps.length) {
-  const serviceAccount = require("./serviceAccountKey.json");
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
-  });
+  try {
+    const serviceAccount = require("./serviceAccountKey.json");
+    admin.initializeApp({
+      credential: admin.credential.cert(serviceAccount),
+    });
+  } catch (e) {
+    admin.initializeApp(); // Fallback to default Firebase credentials in production
+  }
 }
 const db = admin.firestore();
 
@@ -51,41 +54,46 @@ const cleanContent = (rawStr) => {
 exports.sendContactEmail = onRequest(
   {
     region: "australia-southeast1",
+    cors: true, // Native Firebase v2 CORS handles everything cleanly
     secrets: [EMAIL_HOST, EMAIL_PORT, EMAIL_USER, EMAIL_PASS],
   },
   async (req, res) => {
-    cors(req, res, async () => {
-      if (req.method !== "POST")
-        return res.status(405).send("Method not allowed");
-      const { name, email, subject, message } = req.body || {};
-      if (!name || !email || !subject || !message) {
-        return res.status(400).json({ ok: false, error: "Missing fields" });
-      }
+    if (req.method !== "POST") {
+      return res.status(405).json({ ok: false, error: "Method not allowed" });
+    }
+
+    const { name, email, subject, message } = req.body || {};
+    if (!name || !email || !subject || !message) {
+      return res.status(400).json({ ok: false, error: "Missing fields" });
+    }
+
+    try {
+      const host = EMAIL_HOST.value();
+      const portVal = parseInt(EMAIL_PORT.value(), 10);
+      const user = EMAIL_USER.value();
+      const pass = EMAIL_PASS.value();
 
       const transporter = nodemailer.createTransport({
-        host: EMAIL_HOST.value(),
-        port: parseInt(EMAIL_PORT.value(), 10),
-        secure: EMAIL_PORT.value() === "465",
-        auth: { user: EMAIL_USER.value(), pass: EMAIL_PASS.value() },
+        host: host,
+        port: portVal,
+        secure: portVal === 465,
+        auth: { user: user, pass: pass },
       });
 
-      try {
-        await transporter.sendMail({
-          from: `"Carina Men's Shed" <${EMAIL_USER.value()}>`,
-          to: EMAIL_USER.value(),
-          replyTo: email,
-          subject: `New enquiry: ${subject}`,
-          text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
-        });
-        return res.status(200).json({ ok: true });
-      } catch (err) {
-        logger.error("Email processing failed:", err);
-        return res
-          .status(500)
-          .json({ ok: false, error: "Failed to send email" });
-      }
-    });
-  },
+      await transporter.sendMail({
+        from: `"Carina Men's Shed" <${user}>`,
+        to: "cms_admin2@carinamensshed.org.au",
+        replyTo: email,
+        subject: `New enquiry: ${subject}`,
+        text: `Name: \({name}\nEmail:\){email}\n\nMessage:\n${message}`,
+      });
+
+      return res.status(200).json({ ok: true });
+    } catch (err) {
+      logger.error("Email processing failed:", err);
+      return res.status(500).json({ ok: false, error: err.message || "Failed to send email" });
+    }
+  }
 );
 
 /**
