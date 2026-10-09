@@ -326,7 +326,7 @@ a:hover {
   position: absolute;
   top: 100%;
   left: 0;
-  background-color: #ffffff; /* Adjust to match your theme */
+  background-color: #ffffff;
   box-shadow: 0px 8px 16px rgba(0,0,0,0.1);
   list-style: none;
   padding: 0;
@@ -337,7 +337,7 @@ a:hover {
 
 /* Style the dropdown links */
 .nav .dropdown-menu li a {
-  color: var(--brand); /* Adjust to match your theme */
+  color: var(--brand);
   padding: 10px 15px;
   display: block;
   white-space: nowrap;
@@ -347,9 +347,22 @@ a:hover {
   background-color: #f1f1f1;
 }
 
-/* Show the dropdown on hover (Desktop) */
-.nav .dropdown:hover .dropdown-menu {
+/* Show the dropdown on hover (Desktop) OR when active class is toggled (Mobile/Touch) */
+.nav .dropdown:hover .dropdown-menu,
+.nav .dropdown.active .dropdown-menu {
   display: block;
+}
+
+/* Optional mobile adjustments if your navbar collapses into a vertical list */
+@media (max-width: 768px) {
+  .nav .dropdown-menu {
+    position: static; /* Stack inline inside mobile menu instead of floating */
+    box-shadow: none;
+    border: none;
+    background: rgba(0, 0, 0, 0.03);
+    margin-top: 5px;
+    padding-left: 15px;
+  }
 }
 
 .activity-card {
@@ -1773,9 +1786,13 @@ ul {
 
 .members-three-column {
   display: grid;
-  grid-template-columns: repeat(2, minmax(240px, 1fr));
+  grid-template-columns: repeat(3, minmax(240px, 1fr));
   gap: 2rem;
   align-items: start;
+}
+
+.donationList {
+  padding-left: 2rem;
 }
 
 .trip-item {
