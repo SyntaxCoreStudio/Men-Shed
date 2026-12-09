@@ -1786,8 +1786,8 @@ ul {
 
 .members-three-column {
   display: grid;
-  grid-template-columns: repeat(3, minmax(240px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(4, minmax(240px, 1fr));
+  gap: 1rem;
   align-items: start;
 }
 
